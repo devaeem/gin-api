@@ -8,14 +8,14 @@ import (
 	"gorm.io/gorm"
 )
 
-func DBConnect(cfg *config.AppCofig) (*gorm.DB, error) {
+func DBConnect(cfg *config.AppConfig) (*gorm.DB, error) {
 
 	dsn := fmt.Sprintf(
 		"host='%s' port='%s' user='%s' password='%s' dbname='%s'  sslmode=disable",
 		cfg.DBHost, cfg.DBPort, cfg.DBUser, cfg.DBPassword, cfg.DBName,
 	)
 
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{TranslateError: true})
 	if err != nil {
 		return nil, fmt.Errorf("open postgres: %w", err)
 	}

@@ -7,7 +7,7 @@ import (
 	"github.com/joho/godotenv"
 )
 
-type AppCofig struct {
+type AppConfig struct {
 	Port       string
 	DBHost     string
 	DBPort     string
@@ -22,8 +22,8 @@ func init() {
 	}
 }
 
-func LoadAppConfig() *AppCofig {
-	return &AppCofig{
+func LoadAppConfig() *AppConfig {
+	return &AppConfig{
 		Port:       os.Getenv("PORT"),
 		DBHost:     os.Getenv("DB_HOST"),
 		DBPort:     os.Getenv("DB_PORT"),

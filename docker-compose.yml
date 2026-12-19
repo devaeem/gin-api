@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:19
+    container_name: pet_hotel_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pet_hotel
+    ports:
+      - "5432:5432"
+    volumes:
+      # Postgres 18+ stores data under /var/lib/postgresql, not /var/lib/postgresql/data.
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      # -h checks TCP, so the temporary server used during first setup does not count as ready.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "pet_hotel"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

@@ -5,6 +5,8 @@ import (
 
 	"github.com/devaeem/api/internal/config"
 	"github.com/devaeem/api/internal/database"
+	"github.com/devaeem/api/internal/model"
+	"github.com/devaeem/api/internal/route"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 )
@@ -19,12 +21,12 @@ func main() {
 		log.Fatalf("Failed to connect to DB: %v", err)
 	}
 
-	_ = database
+	if err := database.AutoMigrate(
+		&model.User{},
+	); err != nil {
+		log.Fatal("migrate failed:", err)
+	}
 	app := gin.Default()
-	app.GET("/ping", func(c *gin.Context) {
-		c.JSON(200, gin.H{
-			"message": "pong",
-		})
-	})
+	route.Setup(app, database)
 	app.Run(":" + cfgAPP.Port)
 }
