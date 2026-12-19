@@ -23,4 +23,11 @@ func Setup(app *gin.Engine, db *gorm.DB) {
 	v1.DELETE("/users/:id", user.Remove)
 	v1.PATCH("/users/:id/restore", user.Restore)
 	v1.PATCH("/users/:id/password", user.ChangePassword)
+
+	pet := handler.NewPetHandler(db)
+	v1.POST("/pets", pet.Create)
+	v1.GET("/pets", pet.List)
+	v1.GET("/pets/:id", pet.GetByID)
+	v1.PATCH("/pets/:id", pet.Update)
+	v1.DELETE("/pets/:id", pet.Remove)
 }

@@ -89,16 +89,20 @@ func (h *UserHandler) List(c *gin.Context) {
 	})
 }
 
-func (h *UserHandler) GetByID(c *gin.Context) {
+func findUser(db *gorm.DB, id uuid.UUID) (model.User, error) {
 	var user model.User
+	err := db.First(&user, "id = ?", id).Error
+	return user, err
+}
 
+func (h *UserHandler) GetByID(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
 		c.JSON(400, gin.H{"error": "invalid user id"})
 		return
 	}
 
-	err = h.db.WithContext(c.Request.Context()).First(&user, "id = ?", id).Error
+	user, err := findUser(h.db.WithContext(c.Request.Context()), id)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		c.JSON(404, gin.H{"error": "user not found"})
 		return
