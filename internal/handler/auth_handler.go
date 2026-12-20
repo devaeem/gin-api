@@ -7,21 +7,19 @@ import (
 	"strings"
 
 	"github.com/devaeem/api/internal/config"
-	"github.com/devaeem/api/internal/model"
-	"github.com/devaeem/api/internal/pkg/password"
-	"github.com/devaeem/api/internal/pkg/token"
+	"github.com/devaeem/api/internal/domain"
+	"github.com/devaeem/api/internal/usecase"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"gorm.io/gorm"
 )
 
 type AuthHandler struct {
-	db  *gorm.DB
-	cfg *config.AppConfig
+	auth *usecase.AuthUsecase
+	cfg  *config.AppConfig
 }
 
-func NewAuthHandler(db *gorm.DB, cfg *config.AppConfig) *AuthHandler {
-	return &AuthHandler{db: db, cfg: cfg}
+func NewAuthHandler(auth *usecase.AuthUsecase, cfg *config.AppConfig) *AuthHandler {
+	return &AuthHandler{auth: auth, cfg: cfg}
 }
 
 type loginRequest struct {
@@ -36,26 +34,13 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	var user model.User
-	err := h.db.WithContext(c.Request.Context()).First(&user, "email = ?", strings.ToLower(loginData.Email)).Error
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	accessToken, err := h.auth.Login(c.Request.Context(), loginData.Email, loginData.Password)
+	if errors.Is(err, domain.ErrInvalidLogin) {
 		c.JSON(401, gin.H{"error": "invalid email or password"})
 		return
 	}
 	if err != nil {
 		log.Printf("login: %v", err)
-		c.JSON(500, gin.H{"error": "failed to login"})
-		return
-	}
-
-	if !password.Verify(loginData.Password, user.Password) {
-		c.JSON(401, gin.H{"error": "invalid email or password"})
-		return
-	}
-
-	accessToken, err := token.Create(user.ID, h.cfg.JWTSecret, h.cfg.JWTExpire)
-	if err != nil {
-		log.Printf("create token: %v", err)
 		c.JSON(500, gin.H{"error": "failed to login"})
 		return
 	}
@@ -76,8 +61,8 @@ func (h *AuthHandler) Me(c *gin.Context) {
 		return
 	}
 
-	user, err := findUser(h.db.WithContext(c.Request.Context()), id)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	user, err := h.auth.Me(c.Request.Context(), id)
+	if errors.Is(err, domain.ErrUserNotFound) {
 		c.JSON(401, gin.H{"error": "unauthorized"})
 		return
 	}
@@ -87,5 +72,5 @@ func (h *AuthHandler) Me(c *gin.Context) {
 		return
 	}
 
-	c.JSON(200, gin.H{"data": user})
+	c.JSON(200, gin.H{"data": newUserResponse(user)})
 }

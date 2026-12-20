@@ -4,6 +4,8 @@ import (
 	"github.com/devaeem/api/internal/config"
 	"github.com/devaeem/api/internal/handler"
 	"github.com/devaeem/api/internal/middleware"
+	"github.com/devaeem/api/internal/repository"
+	"github.com/devaeem/api/internal/usecase"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )
@@ -17,13 +19,20 @@ func Setup(app *gin.Engine, db *gorm.DB, cfg *config.AppConfig) {
 		})
 	})
 
-	auth := handler.NewAuthHandler(db, cfg)
+	userRepository := repository.NewUserRepository(db)
+	petRepository := repository.NewPetRepository(db)
+
+	authUsecase := usecase.NewAuthUsecase(userRepository, cfg.JWTSecret, cfg.JWTExpire)
+	userUsecase := usecase.NewUserUsecase(userRepository)
+	petUsecase := usecase.NewPetUsecase(petRepository, userRepository)
+
+	auth := handler.NewAuthHandler(authUsecase, cfg)
 	v1.POST("/auth/login", auth.Login)
 
-	user := handler.NewUserHandler(db)
+	user := handler.NewUserHandler(userUsecase)
 
 	protected := v1.Group("", middleware.Protect(cfg.JWTSecret))
-	adminOnly := middleware.AdminOnly(db)
+	adminOnly := middleware.AdminOnly(userUsecase)
 
 	protected.GET("/auth/me", auth.Me)
 
@@ -35,7 +44,7 @@ func Setup(app *gin.Engine, db *gorm.DB, cfg *config.AppConfig) {
 	protected.PATCH("/users/:id/restore", adminOnly, user.Restore)
 	protected.PATCH("/users/:id/password", user.ChangePassword)
 
-	pet := handler.NewPetHandler(db)
+	pet := handler.NewPetHandler(petUsecase)
 	protected.POST("/pets", pet.Create)
 	protected.GET("/pets", pet.List)
 	protected.GET("/pets/:id", pet.GetByID)
