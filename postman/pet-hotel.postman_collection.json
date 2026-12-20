@@ -59,6 +59,26 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -285,7 +305,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Milo\",\n  \"user_id\": \"8c35b0c6-1d20-45c2-8486-3b3088449200\"\n}",
+              "raw": "{\n  \"name\": \"Milo\",\n  \"user_id\": \"8c35b0c6-1d20-45c2-8486-3b3088449200\",\n  \"category_id\": \"b7d2f4e1-6a3c-4f58-8e90-1c5d7a2b3e64\",\n  \"breed\": \"Shiba\",\n  \"birth_date\": \"2022-05-10\",\n  \"chronic_disease\": \"Allergy\",\n  \"medication\": \"Antihistamine\",\n  \"description\": \"Afraid of loud noise\",\n  \"weight_kg\": 8.5,\n  \"height_cm\": 38,\n  \"image_doc\": \"/images/milo.jpg\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -368,7 +388,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Luna\"\n}",
+              "raw": "{\n  \"name\": \"Luna\",\n  \"weight_kg\": 9.2,\n  \"medication\": \"None\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -393,6 +413,152 @@
                 "v1",
                 "pets",
                 "5f0c1a52-7b3e-4d0a-9c41-2e8d6b7a9f10"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Vaccine",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pets/5f0c1a52-7b3e-4d0a-9c41-2e8d6b7a9f10/vaccines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pets",
+                "5f0c1a52-7b3e-4d0a-9c41-2e8d6b7a9f10",
+                "vaccines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rabies\",\n  \"vaccinated_at\": \"2023-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pet Categories",
+      "item": [
+        {
+          "name": "Create Pet Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pet-categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pet-categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dog\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Pet Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pet-categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pet-categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Pet Category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pet-categories/b7d2f4e1-6a3c-4f58-8e90-1c5d7a2b3e64",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pet-categories",
+                "b7d2f4e1-6a3c-4f58-8e90-1c5d7a2b3e64"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cat\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Pet Category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pet-categories/b7d2f4e1-6a3c-4f58-8e90-1c5d7a2b3e64",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pet-categories",
+                "b7d2f4e1-6a3c-4f58-8e90-1c5d7a2b3e64"
               ]
             }
           },

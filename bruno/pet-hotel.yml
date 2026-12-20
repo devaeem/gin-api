@@ -226,7 +226,16 @@ items:
             data: |-
               {
                 "name": "Milo",
-                "user_id": "8c35b0c6-1d20-45c2-8486-3b3088449200"
+                "user_id": "8c35b0c6-1d20-45c2-8486-3b3088449200",
+                "category_id": "b7d2f4e1-6a3c-4f58-8e90-1c5d7a2b3e64",
+                "breed": "Shiba",
+                "birth_date": "2022-05-10",
+                "chronic_disease": "Allergy",
+                "medication": "Antihistamine",
+                "description": "Afraid of loud noise",
+                "weight_kg": 8.5,
+                "height_cm": 38,
+                "image_doc": "/images/milo.jpg"
               }
           auth: inherit
         settings:
@@ -284,7 +293,9 @@ items:
             type: json
             data: |-
               {
-                "name": "Luna"
+                "name": "Luna",
+                "weight_kg": 9.2,
+                "medication": "None"
               }
           auth: inherit
         settings:
@@ -300,6 +311,111 @@ items:
         http:
           method: DELETE
           url: '{{baseUrl}}/api/v1/pets/5f0c1a52-7b3e-4d0a-9c41-2e8d6b7a9f10'
+          auth: inherit
+        settings:
+          encodeUrl: true
+          timeout: 0
+          followRedirects: true
+          maxRedirects: 5
+          forwardAuthorizationHeader: false
+      - info:
+          name: Add Vaccine
+          type: http
+          seq: 6
+        http:
+          method: POST
+          url: '{{baseUrl}}/api/v1/pets/5f0c1a52-7b3e-4d0a-9c41-2e8d6b7a9f10/vaccines'
+          headers:
+            - name: Content-Type
+              value: application/json
+          body:
+            type: json
+            data: |-
+              {
+                "name": "Rabies",
+                "vaccinated_at": "2023-01-15"
+              }
+          auth: inherit
+        settings:
+          encodeUrl: true
+          timeout: 0
+          followRedirects: true
+          maxRedirects: 5
+          forwardAuthorizationHeader: false
+  - info:
+      name: Pet Categories
+      type: folder
+      seq: 4
+    request:
+      auth: inherit
+    items:
+      - info:
+          name: Create Pet Category
+          type: http
+          seq: 1
+        http:
+          method: POST
+          url: '{{baseUrl}}/api/v1/pet-categories'
+          headers:
+            - name: Content-Type
+              value: application/json
+          body:
+            type: json
+            data: |-
+              {
+                "name": "Dog"
+              }
+          auth: inherit
+        settings:
+          encodeUrl: true
+          timeout: 0
+          followRedirects: true
+          maxRedirects: 5
+          forwardAuthorizationHeader: false
+      - info:
+          name: List Pet Categories
+          type: http
+          seq: 2
+        http:
+          method: GET
+          url: '{{baseUrl}}/api/v1/pet-categories'
+          auth: inherit
+        settings:
+          encodeUrl: true
+          timeout: 0
+          followRedirects: true
+          maxRedirects: 5
+          forwardAuthorizationHeader: false
+      - info:
+          name: Update Pet Category
+          type: http
+          seq: 3
+        http:
+          method: PATCH
+          url: '{{baseUrl}}/api/v1/pet-categories/b7d2f4e1-6a3c-4f58-8e90-1c5d7a2b3e64'
+          headers:
+            - name: Content-Type
+              value: application/json
+          body:
+            type: json
+            data: |-
+              {
+                "name": "Cat"
+              }
+          auth: inherit
+        settings:
+          encodeUrl: true
+          timeout: 0
+          followRedirects: true
+          maxRedirects: 5
+          forwardAuthorizationHeader: false
+      - info:
+          name: Delete Pet Category
+          type: http
+          seq: 4
+        http:
+          method: DELETE
+          url: '{{baseUrl}}/api/v1/pet-categories/b7d2f4e1-6a3c-4f58-8e90-1c5d7a2b3e64'
           auth: inherit
         settings:
           encodeUrl: true
