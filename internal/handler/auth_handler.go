@@ -11,6 +11,7 @@ import (
 	"github.com/devaeem/api/internal/pkg/password"
 	"github.com/devaeem/api/internal/pkg/token"
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -66,4 +67,25 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	c.SetCookie("access_token", accessToken, maxAge, "/", "", secure, httpOnly)
 
 	c.JSON(200, gin.H{"message": "Login successful"})
+}
+
+func (h *AuthHandler) Me(c *gin.Context) {
+	id, err := uuid.Parse(c.GetString("user_id"))
+	if err != nil {
+		c.JSON(401, gin.H{"error": "unauthorized"})
+		return
+	}
+
+	user, err := findUser(h.db.WithContext(c.Request.Context()), id)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		c.JSON(401, gin.H{"error": "unauthorized"})
+		return
+	}
+	if err != nil {
+		log.Printf("get profile: %v", err)
+		c.JSON(500, gin.H{"error": "failed to fetch profile"})
+		return
+	}
+
+	c.JSON(200, gin.H{"data": user})
 }

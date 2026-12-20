@@ -21,12 +21,14 @@ func Setup(app *gin.Engine, db *gorm.DB, cfg *config.AppConfig) {
 	v1.POST("/auth/login", auth.Login)
 
 	user := handler.NewUserHandler(db)
-	v1.POST("/users", user.Create)
 
 	protected := v1.Group("", middleware.Protect(cfg.JWTSecret))
 	adminOnly := middleware.AdminOnly(db)
 
+	protected.GET("/auth/me", auth.Me)
+
 	protected.GET("/users", user.List)
+	protected.POST("/users", user.Create)
 	protected.GET("/users/:id", user.GetByID)
 	protected.PATCH("/users/:id", user.Update)
 	protected.DELETE("/users/:id", adminOnly, user.Remove)
