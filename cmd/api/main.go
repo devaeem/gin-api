@@ -27,7 +27,7 @@ func main() {
 	}
 
 	if err := database.AutoMigrate(
-		&model.User{}, &model.Pet{},
+		&model.User{}, &model.PetCategory{}, &model.Pet{}, &model.Vaccine{},
 	); err != nil {
 		log.Fatal("migrate failed:", err)
 	}

@@ -21,10 +21,12 @@ func Setup(app *gin.Engine, db *gorm.DB, cfg *config.AppConfig) {
 
 	userRepository := repository.NewUserRepository(db)
 	petRepository := repository.NewPetRepository(db)
+	petCategoryRepository := repository.NewPetCategoryRepository(db)
 
 	authUsecase := usecase.NewAuthUsecase(userRepository, cfg.JWTSecret, cfg.JWTExpire)
 	userUsecase := usecase.NewUserUsecase(userRepository)
-	petUsecase := usecase.NewPetUsecase(petRepository, userRepository)
+	petUsecase := usecase.NewPetUsecase(petRepository, userRepository, petCategoryRepository)
+	petCategoryUsecase := usecase.NewPetCategoryUsecase(petCategoryRepository)
 
 	auth := handler.NewAuthHandler(authUsecase, cfg)
 	v1.POST("/auth/login", auth.Login)
@@ -50,4 +52,11 @@ func Setup(app *gin.Engine, db *gorm.DB, cfg *config.AppConfig) {
 	protected.GET("/pets/:id", pet.GetByID)
 	protected.PATCH("/pets/:id", pet.Update)
 	protected.DELETE("/pets/:id", adminOnly, pet.Remove)
+	protected.POST("/pets/:id/vaccines", pet.AddVaccine)
+
+	petCategory := handler.NewPetCategoryHandler(petCategoryUsecase)
+	protected.POST("/pet-categories", petCategory.Create)
+	protected.GET("/pet-categories", petCategory.List)
+	protected.PATCH("/pet-categories/:id", petCategory.Update)
+	protected.DELETE("/pet-categories/:id", adminOnly, petCategory.Remove)
 }

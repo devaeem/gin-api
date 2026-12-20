@@ -20,12 +20,35 @@ func NewPetHandler(pets *usecase.PetUsecase) *PetHandler {
 }
 
 type createPetRequest struct {
-	Name   string    `json:"name" binding:"required"`
-	UserID uuid.UUID `json:"user_id" binding:"required"`
+	Name           string    `json:"name" binding:"required"`
+	UserID         uuid.UUID `json:"user_id" binding:"required"`
+	CategoryID     uuid.UUID `json:"category_id" binding:"required"`
+	Breed          string    `json:"breed"`
+	BirthDate      string    `json:"birth_date" binding:"omitempty,datetime=2006-01-02"`
+	ChronicDisease string    `json:"chronic_disease"`
+	Medication     string    `json:"medication"`
+	Description    string    `json:"description"`
+	WeightKg       *float64  `json:"weight_kg" binding:"omitempty,gt=0,lte=9999"`
+	HeightCm       *float64  `json:"height_cm" binding:"omitempty,gt=0,lte=9999"`
+	ImageDoc       string    `json:"image_doc"`
 }
 
 type updatePetRequest struct {
-	Name string `json:"name" binding:"required"`
+	Name           string     `json:"name"`
+	CategoryID     *uuid.UUID `json:"category_id"`
+	Breed          string     `json:"breed"`
+	BirthDate      string     `json:"birth_date" binding:"omitempty,datetime=2006-01-02"`
+	ChronicDisease string     `json:"chronic_disease"`
+	Medication     string     `json:"medication"`
+	Description    string     `json:"description"`
+	WeightKg       *float64   `json:"weight_kg" binding:"omitempty,gt=0,lte=9999"`
+	HeightCm       *float64   `json:"height_cm" binding:"omitempty,gt=0,lte=9999"`
+	ImageDoc       string     `json:"image_doc"`
+}
+
+type addVaccineRequest struct {
+	Name         string `json:"name" binding:"required"`
+	VaccinatedAt string `json:"vaccinated_at" binding:"required,datetime=2006-01-02"`
 }
 
 func (h *PetHandler) Create(c *gin.Context) {
@@ -35,9 +58,25 @@ func (h *PetHandler) Create(c *gin.Context) {
 		return
 	}
 
-	err := h.pets.Create(c.Request.Context(), petData.Name, petData.UserID)
+	err := h.pets.Create(c.Request.Context(), domain.Pet{
+		Name:           petData.Name,
+		UserID:         petData.UserID,
+		CategoryID:     &petData.CategoryID,
+		Breed:          petData.Breed,
+		BirthDate:      parseDate(petData.BirthDate),
+		ChronicDisease: petData.ChronicDisease,
+		Medication:     petData.Medication,
+		Description:    petData.Description,
+		WeightKg:       petData.WeightKg,
+		HeightCm:       petData.HeightCm,
+		ImageDoc:       petData.ImageDoc,
+	})
 	if errors.Is(err, domain.ErrUserNotFound) {
 		c.JSON(404, gin.H{"error": "user not found"})
+		return
+	}
+	if errors.Is(err, domain.ErrPetCategoryNotFound) {
+		c.JSON(404, gin.H{"error": "pet category not found"})
 		return
 	}
 	if err != nil {
@@ -100,7 +139,22 @@ func (h *PetHandler) Update(c *gin.Context) {
 		return
 	}
 
-	err = h.pets.Update(c.Request.Context(), id, petData.Name)
+	err = h.pets.Update(c.Request.Context(), id, domain.Pet{
+		Name:           petData.Name,
+		CategoryID:     petData.CategoryID,
+		Breed:          petData.Breed,
+		BirthDate:      parseDate(petData.BirthDate),
+		ChronicDisease: petData.ChronicDisease,
+		Medication:     petData.Medication,
+		Description:    petData.Description,
+		WeightKg:       petData.WeightKg,
+		HeightCm:       petData.HeightCm,
+		ImageDoc:       petData.ImageDoc,
+	})
+	if errors.Is(err, domain.ErrPetCategoryNotFound) {
+		c.JSON(404, gin.H{"error": "pet category not found"})
+		return
+	}
 	if errors.Is(err, domain.ErrPetNotFound) {
 		c.JSON(404, gin.H{"error": "pet not found"})
 		return
@@ -133,4 +187,35 @@ func (h *PetHandler) Remove(c *gin.Context) {
 	}
 
 	c.JSON(200, gin.H{"message": "Deleted"})
+}
+
+func (h *PetHandler) AddVaccine(c *gin.Context) {
+	id, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		c.JSON(400, gin.H{"error": "invalid pet id"})
+		return
+	}
+
+	var vaccineData addVaccineRequest
+	if err := c.ShouldBindJSON(&vaccineData); err != nil {
+		c.JSON(400, gin.H{"error": err.Error()})
+		return
+	}
+
+	err = h.pets.AddVaccine(c.Request.Context(), domain.Vaccine{
+		PetID:        id,
+		Name:         vaccineData.Name,
+		VaccinatedAt: *parseDate(vaccineData.VaccinatedAt),
+	})
+	if errors.Is(err, domain.ErrPetNotFound) {
+		c.JSON(404, gin.H{"error": "pet not found"})
+		return
+	}
+	if err != nil {
+		log.Printf("add vaccine: %v", err)
+		c.JSON(500, gin.H{"error": "failed to add vaccine"})
+		return
+	}
+
+	c.JSON(201, gin.H{"message": "Add vaccine success"})
 }
